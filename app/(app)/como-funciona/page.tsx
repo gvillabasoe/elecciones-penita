@@ -130,7 +130,8 @@ const SECCIONES = [
     titulo: "15. Qué funciones tiene la Junta Electoral",
     cuerpo: [
       "Fija el plazo de candidaturas, revisa candidaturas y censo, configura e inicia la votación y publica los resultados por fases.",
-      "No puede editar candidaturas, ni cerrar la votación antes de hora, ni reiniciar la elección real, ni ver resultados antes de publicarlos."
+      "No puede editar candidaturas, ni cerrar la votación antes de hora, ni reiniciar parcialmente una ronda real, ni ver resultados antes de publicarlos.",
+      "Como medida extraordinaria, puede borrar todo el proceso LIVE y TEST y volver al estado inicial mediante una confirmación reforzada."
     ]
   },
   {

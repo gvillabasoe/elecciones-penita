@@ -54,8 +54,8 @@ export function SimulationSection({ roundId, label, ballots, participations, opt
       </button>
 
       <p className="texto-secundario" style={{ margin: 0 }}>
-        Permite repetir el ensayo tantas veces como haga falta. No existe ninguna acción equivalente
-        para la elección real.
+        Permite repetir el ensayo tantas veces como haga falta. La elección real no admite un
+        reinicio parcial; el reinicio total se gestiona desde su zona específica.
       </p>
 
       {step === 1 ? (

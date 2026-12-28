@@ -67,6 +67,7 @@ No se usa Firebase, Supabase, MongoDB, almacenamiento en memoria ni `localStorag
 /junta-electoral/auditoria          Registro de acciones con filtros
 /junta-electoral/pruebas            Simulaciones en modo TEST
 /junta-electoral/pruebas/resultados Ensayo de resultados con datos ficticios
+/junta-electoral/reinicio           Reinicio total de LIVE y TEST desde cero
 /api/election-status                Estado ligero para el refresco (solo LIVE)
 /api/participation                  Participación agregada (4 campos)
 /estado                             Estado de la instalación (puesta en marcha)
@@ -227,7 +228,7 @@ hereda su modo.
 |---|---|---|
 | Quién la usa | Todos los miembros | Solo la Junta Electoral |
 | Votos | Reales | Ficticios, nunca cuentan |
-| Reinicio | **No existe** | “Reiniciar simulación” |
+| Reinicio parcial de ronda | **No existe** | “Reiniciar simulación” |
 | Cierre anticipado | **No existe** | “Finalizar simulación” |
 | Aviso permanente | No | “MODO DE PRUEBA — Los datos mostrados no pertenecen a la elección real.” |
 
@@ -239,12 +240,16 @@ Garantías:
   y, en la capa de dominio, contra el modo real de la ronda. Una acción de prueba con el `roundId` de
   una ronda real se rechaza.
 - Disparadores adicionales impiden borrar papeletas o participaciones de una ronda `LIVE` y volver una
-  ronda `LIVE` al estado inicial.
+  ronda `LIVE` al estado inicial durante el funcionamiento normal.
+- La Junta dispone de `/junta-electoral/reinicio` para una única operación extraordinaria: elimina
+  atómicamente **todo** el proceso `LIVE` y `TEST`, conserva las cuentas y recrea ambas elecciones en
+  estado inicial. Exige doble confirmación y la frase literal `REINICIAR ELECCIONES`.
 - Los usuarios ordinarios solo consultan `LIVE`: `/eleccion`, `/api/election-status` y
   `/api/participation` filtran por modo.
 
-**Efecto colateral documentado:** al bloquear el borrado de papeletas y participaciones reales, una
-ronda `LIVE` con votos tampoco puede eliminarse en cascada. Los datos reales son de solo añadir.
+Las protecciones contra borrado de datos `LIVE` siguen activas para cualquier operación ordinaria.
+El reinicio total usa un `TRUNCATE ... CASCADE` transaccional sobre `Election`, accesible únicamente
+desde la Server Action protegida de la Junta; no añade un bypass permanente a los disparadores.
 
 ## 11. Candidaturas
 
@@ -598,7 +603,7 @@ Puedes borrar `app/estado` cuando la aplicación ya funcione.
 | `Migracion detenida: hay N papeletas…` | Hay votos del modelo antiguo: archiva esa ronda (apartado 8) |
 | `El modo de una eleccion no puede cambiarse` | Correcto: `TEST` y `LIVE` son inmutables |
 | `Esta acción solo puede aplicarse a una ronda de prueba.` | Se intentó una acción `TEST` sobre datos reales |
-| `Las papeletas de una eleccion real no pueden eliminarse` | Correcto: en `LIVE` no hay reinicio |
+| `Las papeletas de una eleccion real no pueden eliminarse` | Correcto: no existe reinicio parcial; para empezar de cero usa la zona de reinicio total |
 | El primer paso del stepper no se activa | La votación sigue abierta o la cuenta atrás no ha terminado |
 | “Crear segunda vuelta” no aparece | El podio aún no es público, o no hay empate, o ya existe |
 | La papeleta no refleja una exclusión | Se hizo después de iniciar: la papeleta está congelada |
@@ -611,7 +616,8 @@ Puedes borrar `app/estado` cuando la aplicación ya funcione.
 - [x] Candidatura integrada
 - [x] Sin división de votos
 - [x] TEST separado
-- [x] LIVE sin reinicio
+- [x] LIVE sin reinicio parcial
+- [x] Reinicio total protegido para volver a cero
 - [x] Sin switches irreversibles
 - [x] Ruta `/eleccion`
 - [x] `/votar` redirige

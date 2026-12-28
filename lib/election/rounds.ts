@@ -20,7 +20,7 @@ import { memberOptionColor } from "@/lib/theme/member-color";
  * unica referencia temporal. Solo una transaccion puede completar cada
  * transicion.
  *
- * En modo LIVE no existe cierre anticipado ni reinicio: la ronda real termina
+ * En modo LIVE no existe cierre anticipado ni reinicio parcial: la ronda real termina
  * exclusivamente al alcanzar su hora de cierre.
  */
 

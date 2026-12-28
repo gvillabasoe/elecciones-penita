@@ -4,6 +4,7 @@ import {
   correctionRequestSchema,
   deadlineSchema,
   durationSchema,
+  fullResetSchema,
   resetSchema,
   resultsCountdownSchema,
   reviewStatusSchema,
@@ -136,6 +137,13 @@ describe("confirmaciones y rangos", () => {
         "El reinicio solo está disponible en modo de prueba."
       );
     }
+  });
+
+  it("exige la frase exacta para el reinicio total", () => {
+    expect(fullResetSchema.safeParse({ confirmation: "REINICIAR ELECCIONES" }).success).toBe(true);
+    expect(fullResetSchema.safeParse({ confirmation: "reiniciar elecciones" }).success).toBe(false);
+    expect(fullResetSchema.safeParse({ confirmation: "REINICIAR ELECCIONES " }).success).toBe(false);
+    expect(fullResetSchema.safeParse({ confirmation: "REINICIAR" }).success).toBe(false);
   });
 
   it("toda accion sobre una ronda declara su modo", () => {

@@ -30,7 +30,12 @@ const ACCESOS = [
   { href: "/junta-electoral/votacion", label: "Votación", detalle: "Duración, inicio y estado" },
   { href: "/junta-electoral/resultados", label: "Resultados", detalle: "Publicación por fases" },
   { href: "/junta-electoral/auditoria", label: "Auditoría", detalle: "Registro de acciones" },
-  { href: "/junta-electoral/pruebas", label: "Pruebas", detalle: "Simulaciones y ensayos" }
+  { href: "/junta-electoral/pruebas", label: "Pruebas", detalle: "Simulaciones y ensayos" },
+  {
+    href: "/junta-electoral/reinicio",
+    label: "Reinicio total",
+    detalle: "Borrar el proceso y volver a empezar"
+  }
 ] as const;
 
 /**

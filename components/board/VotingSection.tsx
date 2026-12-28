@@ -296,7 +296,7 @@ export function VotingSection({ round, serverNowIso, participation, integrityNot
           </p>
           <p className="texto-secundario">
             Se congelará la papeleta con {round.preview.votableMembers} opciones, una por miembro
-            votable. No podrá modificarse ni reiniciarse.
+            votable. No podrá modificarse ni reiniciarse de forma parcial.
           </p>
         </ConfirmSheet>
       ) : null}

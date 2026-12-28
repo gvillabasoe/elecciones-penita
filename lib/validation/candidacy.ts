@@ -114,6 +114,15 @@ export const resetSchema = z.object({
   })
 });
 
+/** Reinicio total de las elecciones LIVE y TEST. */
+export const fullResetSchema = z.object({
+  confirmation: z.literal("REINICIAR ELECCIONES", {
+    errorMap: () => ({
+      message: 'Escribe exactamente "REINICIAR ELECCIONES" para confirmar.'
+    })
+  })
+});
+
 export const voteSchema = z.object({
   roundId: z.string().uuid(),
   /** Identificador de la opcion congelada. Cada opcion representa a un miembro. */

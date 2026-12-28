@@ -3,6 +3,22 @@
 Todas las versiones relevantes de **Elecciones a la Presidencia de la Peñita 2027**.
 Formato basado en Keep a Changelog. Versionado semántico.
 
+## [Sin publicar]
+
+### Añadido
+- Nueva ruta `/junta-electoral/reinicio`, exclusiva de la Junta Electoral, para borrar de forma
+  atómica todos los datos de las elecciones `LIVE` y `TEST` y reconstruir ambas desde cero.
+- Doble confirmación destructiva y frase literal `REINICIAR ELECCIONES`, validada también en
+  servidor.
+- El reinicio conserva miembros, contraseñas, roles y estado activo; elimina candidaturas,
+  exclusiones, rondas, votos, participación, resultados, temporizadores y auditoría electoral.
+- Prueba unitaria para la confirmación exacta del reinicio total.
+
+### Seguridad
+- La operación vuelve a comprobar dentro de la transacción que el actor pertenece a la Junta.
+- Se usa `TRUNCATE ... CASCADE` transaccional sobre `Election`, sin relajar los disparadores que
+  impiden el borrado ordinario de papeletas y participaciones reales.
+
 ## [0.4.0] — 2026-11-09
 
 Rediseño de interfaz, UX/UI y accesibilidad. Sin cambios de lógica, datos ni rutas.

@@ -9,6 +9,7 @@ import type { BoardActionResult } from "@/lib/election/action-state";
 import { CandidacyError, deleteCandidacyAsBoard } from "@/lib/election/candidacy";
 import { CorrectionError, requestCorrection, setReviewStatus } from "@/lib/election/corrections";
 import { EligibilityError, excludeMember, reinstateMember } from "@/lib/election/eligibility";
+import { FullElectionResetError, resetAllElections } from "@/lib/election/full-reset";
 import {
   configureVotingDuration,
   createRunoff,
@@ -32,6 +33,7 @@ import {
   electionModeSchema,
   exclusionSchema,
   firstIssueMessage,
+  fullResetSchema,
   reinstateSchema,
   resetSchema,
   resultsCountdownSchema,
@@ -63,6 +65,7 @@ function describeError(error: unknown, fallback: string): BoardActionResult {
     error instanceof CandidacyError ||
     error instanceof CorrectionError ||
     error instanceof EligibilityError ||
+    error instanceof FullElectionResetError ||
     error instanceof AuthorizationError
   ) {
     return fail(error.message);
@@ -78,6 +81,8 @@ function revalidateBoard(mode: ElectionMode): void {
   revalidatePath("/junta-electoral/resultados");
   revalidatePath("/junta-electoral/auditoria");
   revalidatePath("/junta-electoral/pruebas");
+  revalidatePath("/junta-electoral/pruebas/resultados");
+  revalidatePath("/junta-electoral/reinicio");
   if (mode === "LIVE") {
     revalidatePath("/eleccion");
     revalidatePath("/eleccion/comparar");
@@ -443,5 +448,29 @@ export async function resetSimulationAction(input: unknown): Promise<BoardAction
     );
   } catch (error) {
     return describeError(error, "No se ha podido reiniciar la simulación.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Reinicio total: LIVE y TEST vuelven al estado inicial
+// ---------------------------------------------------------------------------
+
+export async function resetAllElectionsAction(input: unknown): Promise<BoardActionResult> {
+  const member = await requireBoardMemberOrThrow();
+  const parsed = fullResetSchema.safeParse(input);
+  if (!parsed.success) return fail(firstIssueMessage(parsed.error));
+
+  try {
+    const result = await resetAllElections(member.id);
+
+    revalidateBoard("LIVE");
+    revalidatePath("/presentar-candidatura");
+
+    return ok(
+      `Elecciones reiniciadas: ${result.candidacies} candidaturas, ${result.ballots} papeletas y ` +
+        `${result.participations} participaciones eliminadas.`
+    );
+  } catch (error) {
+    return describeError(error, "No se han podido reiniciar las elecciones.");
   }
 }

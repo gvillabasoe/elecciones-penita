@@ -11,7 +11,8 @@ const ITEMS = [
   { href: "/junta-electoral/votacion", label: "Votación" },
   { href: "/junta-electoral/resultados", label: "Resultados" },
   { href: "/junta-electoral/auditoria", label: "Auditoría" },
-  { href: "/junta-electoral/pruebas", label: "Pruebas" }
+  { href: "/junta-electoral/pruebas", label: "Pruebas" },
+  { href: "/junta-electoral/reinicio", label: "Reinicio" }
 ] as const;
 
 export function BoardNav() {
