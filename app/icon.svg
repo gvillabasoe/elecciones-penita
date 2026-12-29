@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Elecciones Peñita 2027">
+  <rect width="512" height="512" rx="112" fill="#0B1426"/>
+  <circle cx="66.0" cy="280.0" r="19" fill="#ff5470"/><circle cx="80.5" cy="207.3" r="19" fill="#ff5470"/><circle cx="121.6" cy="145.6" r="19" fill="#ff5470"/><circle cx="183.3" cy="104.5" r="19" fill="#f4f6fb"/><circle cx="256.0" cy="90.0" r="19" fill="#f4f6fb"/><circle cx="328.7" cy="104.5" r="19" fill="#f4f6fb"/><circle cx="390.4" cy="145.6" r="19" fill="#5b7cf0"/><circle cx="431.5" cy="207.3" r="19" fill="#5b7cf0"/><circle cx="446.0" cy="280.0" r="19" fill="#5b7cf0"/>
+  <g transform="rotate(-6 256 220)">
+    <rect x="182" y="134" width="148" height="176" rx="12" fill="#FFFFFF"/>
+    <path d="M224 172l64 64m0-64l-64 64" stroke="#1F49C6" stroke-width="22" stroke-linecap="round"/>
+  </g>
+  <path d="M126 298h260l-14 112a18 18 0 0 1-18 16H158a18 18 0 0 1-18-16Z" fill="#E3E8F4"/>
+  <rect x="104" y="268" width="304" height="46" rx="12" fill="#D81E3F"/>
+  <rect x="172" y="285" width="168" height="12" rx="6" fill="#0B1426"/>
+</svg>

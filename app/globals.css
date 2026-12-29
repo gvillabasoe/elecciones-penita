@@ -305,17 +305,11 @@ summary,
 
 .app-header__logo {
   flex: 0 0 auto;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: var(--radio-s);
-  display: grid;
-  place-items: center;
-  background: var(--rojo);
-  color: #ffffff;
-  font-family: var(--fuente-titular);
-  font-weight: 700;
-  font-size: 1.25rem;
-  line-height: 1;
+  /* El icono comparte fondo con la cabecera: el filo lo separa. */
+  box-shadow: 0 0 0 1px var(--borde-fuerte);
 }
 
 .app-header__titulo {

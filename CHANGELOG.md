@@ -11,6 +11,7 @@ Formato basado en Keep a Changelog. Versionado semántico.
 - Animaciones nuevas (escaños, barras, cifras, marca de navegación) con soporte de movimiento reducido.
 - Navegación inferior anclada, esqueleto de carga y revisión mobile-first desde 320 px.
 - Corrige que la hoja de confirmación quedara bajo la navegación inferior.
+- Nuevo icono de la app (urna, papeleta y arco de escaños) en favicon, instalación y cabecera.
 - Sin cambios en base de datos ni en las reglas de la elección.
 
 ## [Sin publicar]

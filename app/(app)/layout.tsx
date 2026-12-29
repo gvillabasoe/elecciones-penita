@@ -19,9 +19,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <header className="app-header oscuro">
         <div className="app-header__inner">
           <Link href="/eleccion" className="app-header__marca" aria-label="Elecciones Peñita 2027, ir a la elección">
-            <span className="app-header__logo" aria-hidden="true">
-              27
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG propio, sin optimizar */}
+            <img className="app-header__logo" src="/icono.svg" alt="" width={36} height={36} />
             <span className="app-header__texto">
               <span className="app-header__titulo">Elecciones Peñita</span>
               <span className="app-header__sub">
