@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { GoogleLoginForm } from "@/components/auth/GoogleLoginForm";
 import { LoginForm } from "@/components/auth/LoginForm";
@@ -74,7 +75,7 @@ export default async function LoginPage({
         )}
 
         <p className="texto-secundario" style={{ textAlign: "center" }}>
-          Acceso privado. No existe registro público.
+          Acceso privado. No existe registro público. <Link href="/privacidad">Privacidad</Link>
         </p>
       </main>
     </div>
