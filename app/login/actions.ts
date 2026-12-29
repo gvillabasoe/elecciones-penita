@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
 import { getDummyHash, verifyPassword } from "@/lib/auth/password";
+import { googleEnabled } from "@/lib/auth/google";
 import { setSessionCookie } from "@/lib/auth/session";
 import { checkLoginRateLimit, recordLoginAttempt } from "@/lib/security/rate-limit";
 
@@ -24,6 +25,9 @@ export interface LoginState {
 export async function loginAction(_previous: LoginState, formData: FormData): Promise<LoginState> {
   const slug = String(formData.get("slug") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+
+  // Con Google configurado, las contraseñas dejan de ser válidas.
+  if (googleEnabled()) return { error: "Entra con tu cuenta de Google." };
 
   if (slug.length === 0) return { error: "Selecciona tu nombre." };
   if (password.length === 0) return { error: "Introduce tu contraseña." };

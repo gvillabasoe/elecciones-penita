@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { googleEnabled } from "@/lib/auth/google";
 import { requireMember } from "@/lib/auth/current-member";
 import { isBoardRole } from "@/lib/authorization/board";
 
@@ -172,7 +173,9 @@ export default async function ComoFuncionaPage() {
           <h2 style={{ margin: 0 }}>{seccion.titulo}</h2>
           {seccion.cuerpo.map((parrafo) => (
             <p key={parrafo} style={{ margin: 0 }}>
-              {parrafo}
+              {googleEnabled()
+                ? parrafo.replace("con su nombre y su contraseña", "que entra con su nombre y su cuenta de Google")
+                : parrafo}
             </p>
           ))}
         </section>

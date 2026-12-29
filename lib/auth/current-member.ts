@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { Member } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { googleEnabled } from "@/lib/auth/google";
 import { readSessionFromCookies } from "@/lib/auth/session";
 import { AuthorizationError, isBoardRole } from "@/lib/authorization/board";
 
@@ -23,6 +24,16 @@ export async function getCurrentMember(): Promise<SessionMember | null> {
   });
 
   if (!member || !member.isActive) return null;
+
+  // Con Google, la sesión solo vale mientras la cuenta siga vinculada: al
+  // desvincularla se cierra al instante, y las sesiones con contraseña caducan.
+  if (googleEnabled()) {
+    const account = await prisma.googleAccount.findUnique({
+      where: { memberId: member.id },
+      select: { googleSub: true }
+    });
+    if (!account || account.googleSub !== session.g) return null;
+  }
   return member;
 }
 

@@ -85,6 +85,7 @@ enum CorrectionRequestStatus {
 }
 
 enum AuditAction {
+  MEMBER_ACCESS_UNLINKED
   CANDIDACY_DEADLINE_UPDATED
   CANDIDACY_CREATED
   CANDIDACY_UPDATED_BY_BOARD
@@ -138,6 +139,7 @@ model Member {
   loginAttempts        LoginAttempt[]
   correctionsRequested CandidacyCorrectionRequest[] @relation("CorrectionRequestedBy")
   correctionsResolved  CandidacyCorrectionRequest[] @relation("CorrectionResolvedBy")
+  googleAccount        GoogleAccount?
 
   @@index([normalizedName])
   @@index([sortOrder])
@@ -421,4 +423,14 @@ model LoginAttempt {
   member Member? @relation(fields: [memberId], references: [id], onDelete: SetNull)
 
   @@index([slugKey, createdAt])
+}
+
+/// Cuenta de Google vinculada a un miembro: la primera que entra con su nombre.
+model GoogleAccount {
+  memberId  String   @id @db.Uuid
+  googleSub String   @unique
+  email     String
+  linkedAt  DateTime @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
 }

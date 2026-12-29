@@ -7,10 +7,11 @@
 -- `npm run seed` o el paso 2 de la pagina /instalacion.
 --
 -- ARCHIVO GENERADO con: npm run build:install-sql
--- Migraciones incluidas (3):
+-- Migraciones incluidas (4):
 --   20260916120000_init
 --   20260916120100_election_integrity
 --   20260916140000_unified_options_and_modes
+--   20261229160000_google_accounts
 -- ---------------------------------------------------------------------------
 
 BEGIN;
@@ -982,6 +983,30 @@ CREATE TRIGGER "trg_correction_request_before_voting"
 
 INSERT INTO "_prisma_migrations" ("id", "checksum", "finished_at", "migration_name", "started_at", "applied_steps_count")
 VALUES (gen_random_uuid()::text, '072247105d80a4c9ba71b41472d6e53c8c9a69c5a1f0c85309c1afc362e4c84c', now(), '20260916140000_unified_options_and_modes', now(), 59)
+ON CONFLICT DO NOTHING;
+
+-- ===========================================================================
+-- 20261229160000_google_accounts
+-- ===========================================================================
+
+-- Inicio de sesion con Google. Solo anade: no modifica datos existentes.
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'MEMBER_ACCESS_UNLINKED';
+
+CREATE TABLE "GoogleAccount" (
+    "memberId" UUID NOT NULL,
+    "googleSub" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "linkedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "GoogleAccount_pkey" PRIMARY KEY ("memberId")
+);
+
+CREATE UNIQUE INDEX "GoogleAccount_googleSub_key" ON "GoogleAccount"("googleSub");
+
+ALTER TABLE "GoogleAccount" ADD CONSTRAINT "GoogleAccount_memberId_fkey"
+    FOREIGN KEY ("memberId") REFERENCES "Member"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+INSERT INTO "_prisma_migrations" ("id", "checksum", "finished_at", "migration_name", "started_at", "applied_steps_count")
+VALUES (gen_random_uuid()::text, '8022bf88ee08e792fe4aa7cb190b60d164e71b7ca01b346376587da447c45b54', now(), '20261229160000_google_accounts', now(), 4)
 ON CONFLICT DO NOTHING;
 
 COMMIT;

@@ -56,5 +56,6 @@ export const AUDIT_LABELS: Record<AuditAction, string> = {
   CANDIDACY_MARKED_VALID: "Candidatura validada",
   CANDIDACY_MARKED_INVALID: "Candidatura marcada como no válida",
   SIMULATION_RESET: "Simulación reiniciada",
-  SIMULATION_FINISHED: "Simulación finalizada"
+  SIMULATION_FINISHED: "Simulación finalizada",
+  MEMBER_ACCESS_UNLINKED: "Cuenta de Google desvinculada"
 };

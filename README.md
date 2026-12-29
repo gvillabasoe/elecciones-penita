@@ -122,6 +122,9 @@ Copia `.env.example` como `.env` y rellena los valores:
 | `LOGIN_RATE_LIMIT_WINDOW_SECONDS` | No | Ventana del límite. Por defecto 900 |
 | `BCRYPT_COST` | No | Coste de bcrypt. Por defecto 12 |
 | `SEED_CREDENTIALS_FILE` | Solo para el seed | Ruta al archivo de credenciales iniciales |
+| `GOOGLE_CLIENT_ID` | Para entrar con Google | ID del cliente OAuth web. URI de redirección: `https://TU-DOMINIO/api/auth/google/callback` |
+| `GOOGLE_CLIENT_SECRET` | Para entrar con Google | Secreto del cliente OAuth |
+| `BOARD_GOOGLE_EMAILS` | Para entrar con Google | Correos autorizados para los nombres de la Junta, separados por comas |
 | `SETUP_TOKEN` | Solo para instalar | Contraseña de `/instalacion`, mínimo 24 caracteres. Bórrala al terminar |
 
 ```bash

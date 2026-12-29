@@ -1,14 +1,22 @@
 import { redirect } from "next/navigation";
+import { GoogleLoginForm } from "@/components/auth/GoogleLoginForm";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { Hemicycle } from "@/components/election/Hemicycle";
 import { SetupNotice } from "@/components/system/SetupNotice";
 import { getCurrentMember } from "@/lib/auth/current-member";
+import { googleEnabled } from "@/lib/auth/google";
+import { LOGIN_ERRORS } from "@/lib/auth/google-link";
 import { prisma } from "@/lib/db/prisma";
 import { collectDiagnostics } from "@/lib/system/diagnostics";
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   let member = null;
   let members: { slug: string; displayName: string }[] = [];
   let failed = false;
@@ -55,7 +63,14 @@ export default async function LoginPage() {
             </p>
           </section>
         ) : (
-          <LoginForm members={members} />
+          googleEnabled() ? (
+            <GoogleLoginForm
+              members={members}
+              error={error && Object.hasOwn(LOGIN_ERRORS, error) ? LOGIN_ERRORS[error]! : null}
+            />
+          ) : (
+            <LoginForm members={members} />
+          )
         )}
 
         <p className="texto-secundario" style={{ textAlign: "center" }}>

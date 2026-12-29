@@ -646,6 +646,11 @@ a.btn--principal {
   width: 100%;
 }
 
+.btn--google {
+  min-height: 52px;
+  gap: 0.75rem;
+}
+
 .btn--pequeno {
   min-height: var(--objetivo-tactil);
   padding: 0.4rem 0.85rem;

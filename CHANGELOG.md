@@ -3,6 +3,14 @@
 Todas las versiones relevantes de **Elecciones a la Presidencia de la Peñita 2027**.
 Formato basado en Keep a Changelog. Versionado semántico.
 
+## Sin publicar — Inicio de sesión con Google
+
+- Se elige el nombre y se entra con Google. La primera cuenta queda vinculada a ese nombre.
+- Los nombres de la Junta solo admiten los correos de `BOARD_GOOGLE_EMAILS`.
+- Nueva pantalla Junta Electoral → Accesos para desvincular cuentas.
+- Requiere la migración `20261229160000_google_accounts` y las variables `GOOGLE_CLIENT_ID`,
+  `GOOGLE_CLIENT_SECRET` y `BOARD_GOOGLE_EMAILS`. Sin las dos primeras se mantiene el acceso con contraseña.
+
 ## Sin publicar — Rediseño «noche electoral»
 
 - Nuevo sistema visual de especial informativo: cabecera y marcador oscuros, tipografía condensada y cifras grandes.

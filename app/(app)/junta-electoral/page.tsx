@@ -27,6 +27,7 @@ export const dynamic = "force-dynamic";
 const ACCESOS = [
   { href: "/junta-electoral/candidaturas", label: "Candidaturas", detalle: "Revisión y correcciones" },
   { href: "/junta-electoral/censo", label: "Censo", detalle: "Elegibilidad y exclusiones" },
+  { href: "/junta-electoral/accesos", label: "Accesos", detalle: "Cuentas de Google" },
   { href: "/junta-electoral/votacion", label: "Votación", detalle: "Duración, inicio y estado" },
   { href: "/junta-electoral/resultados", label: "Resultados", detalle: "Publicación por fases" },
   { href: "/junta-electoral/auditoria", label: "Auditoría", detalle: "Registro de acciones" },

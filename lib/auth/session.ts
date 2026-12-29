@@ -23,6 +23,8 @@ export interface SessionPayload {
   iat: number;
   /** Caduca en (segundos epoch). */
   exp: number;
+  /** Identificador de la cuenta de Google con la que se entró. */
+  g?: string;
   /** Valor aleatorio para que dos sesiones nunca sean identicas. */
   jti: string;
 }
@@ -60,11 +62,12 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(bufferA, bufferB);
 }
 
-export function createSessionToken(memberId: string, slug: string): string {
+export function createSessionToken(memberId: string, slug: string, googleSub?: string): string {
   const now = Math.floor(Date.now() / 1000);
   const payload: SessionPayload = {
     sub: memberId,
     slug,
+    g: googleSub,
     iat: now,
     exp: now + sessionMaxAgeSeconds(),
     jti: randomBytes(12).toString("base64url")
@@ -92,11 +95,11 @@ export function readSessionToken(token: string): SessionPayload | null {
   }
 }
 
-export async function setSessionCookie(memberId: string, slug: string): Promise<void> {
+export async function setSessionCookie(memberId: string, slug: string, googleSub?: string): Promise<void> {
   const store = await cookies();
   store.set({
     name: SESSION_COOKIE_NAME,
-    value: createSessionToken(memberId, slug),
+    value: createSessionToken(memberId, slug, googleSub),
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

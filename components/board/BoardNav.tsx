@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/junta-electoral", label: "Resumen" },
   { href: "/junta-electoral/candidaturas", label: "Candidaturas" },
   { href: "/junta-electoral/censo", label: "Censo" },
+  { href: "/junta-electoral/accesos", label: "Accesos" },
   { href: "/junta-electoral/votacion", label: "Votación" },
   { href: "/junta-electoral/resultados", label: "Resultados" },
   { href: "/junta-electoral/auditoria", label: "Auditoría" },

@@ -193,4 +193,14 @@ export const MIGRATION_SCRIPTS: MigrationScript[] = [
       "CREATE TRIGGER \"trg_correction_request_before_voting\"\n  BEFORE INSERT ON \"CandidacyCorrectionRequest\"\n  FOR EACH ROW\n  EXECUTE FUNCTION \"fn_correction_request_before_voting\"()",
     ]
   },
+  {
+    name: "20261229160000_google_accounts",
+    checksum: "8022bf88ee08e792fe4aa7cb190b60d164e71b7ca01b346376587da447c45b54",
+    statements: [
+      "-- Inicio de sesion con Google. Solo anade: no modifica datos existentes.\nALTER TYPE \"AuditAction\" ADD VALUE IF NOT EXISTS 'MEMBER_ACCESS_UNLINKED'",
+      "CREATE TABLE \"GoogleAccount\" (\n    \"memberId\" UUID NOT NULL,\n    \"googleSub\" TEXT NOT NULL,\n    \"email\" TEXT NOT NULL,\n    \"linkedAt\" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    CONSTRAINT \"GoogleAccount_pkey\" PRIMARY KEY (\"memberId\")\n)",
+      "CREATE UNIQUE INDEX \"GoogleAccount_googleSub_key\" ON \"GoogleAccount\"(\"googleSub\")",
+      "ALTER TABLE \"GoogleAccount\" ADD CONSTRAINT \"GoogleAccount_memberId_fkey\"\n    FOREIGN KEY (\"memberId\") REFERENCES \"Member\"(\"id\") ON DELETE CASCADE ON UPDATE CASCADE",
+    ]
+  },
 ];
