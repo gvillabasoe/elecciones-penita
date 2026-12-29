@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { countdownColor, formatRemaining, milestoneLabel } from "@/lib/theme/countdown";
+import { countdownColor, milestoneLabel } from "@/lib/theme/countdown";
 
 interface Props {
   /** Instante objetivo en ISO, calculado por el servidor. */
@@ -71,20 +71,38 @@ export function Countdown({
     return () => window.clearInterval(interval);
   }, [offsetMs, targetMs, onFinished]);
 
-  const tone = useTones ? countdownColor(remaining) : "var(--principal)";
+  const tone = useTones ? countdownColor(remaining) : "#ffffff";
+  const days = Math.floor(remaining / 86400);
+  const units = [
+    ...(days > 0 ? [{ label: "días", value: days }] : []),
+    ...(remaining >= 3600 ? [{ label: "horas", value: Math.floor((remaining % 86400) / 3600) }] : []),
+    { label: "min", value: Math.floor((remaining % 3600) / 60) },
+    { label: "seg", value: remaining % 60 }
+  ];
   const progress =
     totalSeconds && totalSeconds > 0 ? Math.min(100, Math.max(0, (remaining / totalSeconds) * 100)) : null;
 
   return (
-    <div style={{ "--tono": tone } as React.CSSProperties}>
+    <div className="reloj oscuro" style={{ "--tono": tone } as React.CSSProperties}>
       <div className="cuenta">
-        <span className="cuenta__cifra">{remaining === 0 ? finishedLabel : formatRemaining(remaining)}</span>
-        <span className="cuenta__etiqueta">{label}</span>
+        <span className="cuenta__etiqueta antetitulo">{label}</span>
+        {remaining === 0 ? (
+          <span className="cuenta__cifra cuenta__final">{finishedLabel}</span>
+        ) : (
+          <span className="cuenta__cifra" role="timer" suppressHydrationWarning>
+            {units.map((unit) => (
+              <span key={unit.label} className="cuenta__bloque" suppressHydrationWarning>
+                {String(unit.value).padStart(2, "0")}
+                <small>{unit.label}</small>
+              </span>
+            ))}
+          </span>
+        )}
       </div>
 
       {progress !== null ? (
         <div className="cuenta__barra" aria-hidden="true">
-          <span style={{ width: `${progress}%` }} />
+          <span style={{ width: "100%", transform: `scaleX(${progress / 100})` }} />
         </div>
       ) : null}
 

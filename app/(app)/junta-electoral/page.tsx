@@ -105,7 +105,7 @@ export default async function JuntaElectoralPage() {
       </p>
 
       <section className="solido tarjeta stack stack--s">
-        <h2 style={{ margin: 0 }}>Estado actual</h2>
+        <h2 className="rotulo">Estado actual</h2>
         <div className="fila">
           <span className="chip chip--neutro">{roundLabel(active.roundNumber)}</span>
           <span className="chip chip--neutro">{STATUS_LABELS[status]}</span>
@@ -125,25 +125,46 @@ export default async function JuntaElectoralPage() {
       <Timeline timeline={timeline} />
 
       <section className="solido tarjeta stack stack--s">
-        <h2 style={{ margin: 0 }}>Integridad del recuento</h2>
+        <h2 className="rotulo">Integridad del recuento</h2>
         <p className="texto-secundario" style={{ margin: 0 }}>
           Verificaciones sin resultados: la Junta Electoral no puede consultar votos, ranking ni
           ganadores antes de publicarlos.
         </p>
-        <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
-          <li>Ronda cerrada: {integrity.roundClosed ? "sí" : "no"}</li>
-          <li className="texto-cifra">Opciones congeladas: {integrity.optionCount}</li>
-          <li className="texto-cifra">Participaciones: {integrity.participationCount}</li>
-          <li className="texto-cifra">Papeletas válidas: {integrity.ballotCount}</li>
-          <li>Coincidencia: {integrity.countsMatch ? "correcta" : "revisar"}</li>
-          <li>Papeletas huérfanas: {integrity.orphanBallots}</li>
-          <li>Recuento calculado: {integrity.tallyComputed ? "sí" : "pendiente"}</li>
-        </ul>
+        <dl className="teselas">
+          <div className="tesela">
+            <dt>Ronda cerrada</dt>
+            <dd>{integrity.roundClosed ? "Sí" : "No"}</dd>
+          </div>
+          <div className="tesela">
+            <dt>Opciones</dt>
+            <dd>{integrity.optionCount}</dd>
+          </div>
+          <div className="tesela">
+            <dt>Participaciones</dt>
+            <dd>{integrity.participationCount}</dd>
+          </div>
+          <div className="tesela">
+            <dt>Papeletas</dt>
+            <dd>{integrity.ballotCount}</dd>
+          </div>
+          <div className="tesela">
+            <dt>Coincidencia</dt>
+            <dd>{integrity.countsMatch ? "OK" : "Revisar"}</dd>
+          </div>
+          <div className="tesela">
+            <dt>Huérfanas</dt>
+            <dd>{integrity.orphanBallots}</dd>
+          </div>
+          <div className="tesela">
+            <dt>Recuento</dt>
+            <dd>{integrity.tallyComputed ? "Listo" : "Pendiente"}</dd>
+          </div>
+        </dl>
         {integrity.blockedReason ? <p className="aviso">{integrity.blockedReason}</p> : null}
       </section>
 
       <section className="solido tarjeta stack stack--s">
-        <h2 style={{ margin: 0 }}>Incidencias</h2>
+        <h2 className="rotulo">Incidencias</h2>
         {incidencias.length === 0 ? (
           <p className="vacio">Sin incidencias.</p>
         ) : (
@@ -156,7 +177,7 @@ export default async function JuntaElectoralPage() {
       </section>
 
       <section className="solido tarjeta stack stack--s">
-        <h2 style={{ margin: 0 }}>Resumen</h2>
+        <h2 className="rotulo">Resumen</h2>
         <div className="fila">
           <span className="chip chip--activo">{activeCandidacies.length} candidaturas</span>
           <span className="chip chip--neutro">
@@ -172,11 +193,12 @@ export default async function JuntaElectoralPage() {
       </section>
 
       <section className="solido tarjeta stack stack--s">
-        <h2 style={{ margin: 0 }}>Secciones</h2>
-        <div className="stack stack--s">
+        <h2 className="rotulo">Secciones</h2>
+        <div className="teselas">
           {ACCESOS.map((acceso) => (
-            <Link key={acceso.href} href={acceso.href} className="btn btn--fantasma btn--bloque">
-              {acceso.label} · {acceso.detalle}
+            <Link key={acceso.href} href={acceso.href} className="tesela">
+              <strong>{acceso.label}</strong>
+              <span className="texto-secundario">{acceso.detalle}</span>
             </Link>
           ))}
         </div>

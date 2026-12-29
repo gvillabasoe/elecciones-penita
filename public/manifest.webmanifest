@@ -6,8 +6,8 @@
   "start_url": "/votar",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFFFFF",
-  "theme_color": "#FFFFFF",
+  "background_color": "#0B1426",
+  "theme_color": "#0B1426",
   "icons": [
     {
       "src": "/icono.svg",

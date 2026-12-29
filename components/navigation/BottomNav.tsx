@@ -58,24 +58,34 @@ export function BottomNav({ isBoard }: { isBoard: boolean }) {
   const pathname = usePathname();
   const items = isBoard ? [...BASE_ITEMS, BOARD_ITEM] : BASE_ITEMS;
 
+  const activeIndex = items.findIndex(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
+  );
+
   return (
     <nav className="bottom-nav" aria-label="Navegación principal">
-      {items.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-        return (
+      <div className="bottom-nav__pista">
+        {activeIndex >= 0 ? (
+          <span
+            className="bottom-nav__marca"
+            aria-hidden="true"
+            style={{ width: `${100 / items.length}%`, transform: `translateX(${activeIndex * 100}%)` }}
+          />
+        ) : null}
+        {items.map((item, index) => (
           <Link
             key={item.href}
             href={item.href}
             className="bottom-nav__enlace"
-            aria-current={active ? "page" : undefined}
+            aria-current={index === activeIndex ? "page" : undefined}
           >
             <span className="bottom-nav__icono" aria-hidden="true">
               <NavIcon name={item.icon} />
             </span>
             <span>{item.label}</span>
           </Link>
-        );
-      })}
+        ))}
+      </div>
     </nav>
   );
 }

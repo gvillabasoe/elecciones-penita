@@ -1,5 +1,4 @@
 import {
-  PHASE_STATE_ICONS,
   PHASE_STATE_LABELS,
   type Timeline as TimelineData
 } from "@/lib/election/timeline";
@@ -15,7 +14,7 @@ export function Timeline({ timeline }: { timeline: TimelineData }) {
   return (
     <section className="cristal tarjeta stack stack--s" aria-labelledby="linea-temporal">
       <div className="seccion__titulo">
-        <h2 id="linea-temporal" style={{ margin: 0 }}>
+        <h2 id="linea-temporal" className="rotulo">
           Fases de la elección
         </h2>
       </div>
@@ -23,9 +22,7 @@ export function Timeline({ timeline }: { timeline: TimelineData }) {
       <ol className="linea" style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {timeline.phases.map((phase) => (
           <li key={phase.key} className={`linea__fase linea__fase--${phase.state.toLowerCase()}`}>
-            <span className="linea__icono" aria-hidden="true">
-              {PHASE_STATE_ICONS[phase.state]}
-            </span>
+            <span className="linea__icono" aria-hidden="true" />
             <span className="linea__cuerpo">
               <span className="linea__titulo">{phase.label}</span>
               <span className="linea__estado">{PHASE_STATE_LABELS[phase.state]}</span>

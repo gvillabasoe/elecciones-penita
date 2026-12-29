@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { initials } from "@/lib/theme/initials";
 
 interface Props {
   candidacyId: string;
@@ -28,23 +29,22 @@ export function CandidacyCard({
   return (
     <Link
       href={`/candidaturas/${candidacyId}`}
-      className="cristal tarjeta tarjeta--compacta"
-      style={{ display: "block", textDecoration: "none", borderLeft: `4px solid ${color}` }}
+      className="opcion"
+      style={{ textDecoration: "none", color: "var(--principal)", borderLeft: `6px solid ${color}` }}
     >
-      <div className="fila fila--separada">
-        <span style={{ fontWeight: 650 }}>{name}</span>
+      <span className="avatar" aria-hidden="true" style={{ background: color }}>
+        {initials(presidentName)}
+      </span>
+      <span className="opcion__cuerpo">
+        <span className="opcion__nombre">{name}</span>
+        <span className="opcion__meta">«{slogan}»</span>
+        <span className="opcion__insignia">{presidentName}</span>
         {deleted ? (
           <span className="chip chip--excluido">Eliminada</span>
         ) : votable ? null : (
           <span className="chip chip--excluido">No votable</span>
         )}
-      </div>
-      <p className="texto-secundario" style={{ margin: "0.25rem 0 0" }}>
-        {slogan}
-      </p>
-      <p className="texto-secundario" style={{ margin: "0.35rem 0 0" }}>
-        Presidente: {presidentName}
-      </p>
+      </span>
     </Link>
   );
 }

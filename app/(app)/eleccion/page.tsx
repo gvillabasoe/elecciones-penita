@@ -2,12 +2,14 @@ import Link from "next/link";
 import { BallotForm } from "@/components/voting/BallotForm";
 import { CandidacyCard } from "@/components/candidacy/CandidacyCard";
 import { Countdown } from "@/components/election/Countdown";
+import { Hemicycle } from "@/components/election/Hemicycle";
 import { StatusRefresher } from "@/components/election/StatusRefresher";
 import { Timeline } from "@/components/election/Timeline";
 import { ResultsBoard } from "@/components/results/ResultsBoard";
 import { requireMember } from "@/lib/auth/current-member";
 import { listCandidacies } from "@/lib/election/candidacy";
 import { listEligibility } from "@/lib/election/eligibility";
+import { prisma } from "@/lib/db/prisma";
 import { participationSummary } from "@/lib/election/participation";
 import {
   currentRound,
@@ -67,7 +69,8 @@ export default async function EleccionPage({ searchParams }: PageProps) {
     publicFirstPlaceTie: tie === null ? null : tie.isTie
   });
 
-  const [voted, participation, results] = await Promise.all([
+  const [census, voted, participation, results] = await Promise.all([
+    prisma.member.count({ where: { isActive: true } }),
     hasVoted(round.id, member.id),
     status === "READY_TO_START" ? Promise.resolve(null) : participationSummary(round, now),
     finished ? publishedResults(round) : Promise.resolve(null)
@@ -81,29 +84,64 @@ export default async function EleccionPage({ searchParams }: PageProps) {
         revealStage={active.resultsRevealStage}
       />
 
-      <div className="seccion__titulo">
-        <h1>{roundLabel(round.roundNumber)}</h1>
-        <span className="chip chip--neutro">{STATUS_LABELS[status]}</span>
-      </div>
+      <section className="marcador oscuro" aria-label="Marcador de la jornada">
+        <div className="marcador__cabecera">
+          <div>
+            <p className="antetitulo">Presidencia 2027</p>
+            <h1>{roundLabel(round.roundNumber)}</h1>
+          </div>
+          <span className={votingOpen ? "chip chip--directo" : "chip chip--neutro"}>
+            {votingOpen ? "En directo" : STATUS_LABELS[status]}
+          </span>
+        </div>
 
-      <div className="fila">
-        <Link href="/como-funciona" className="btn btn--fantasma btn--pequeno">
-          Cómo funciona
-        </Link>
-        <Link href="/eleccion/comparar" className="btn btn--fantasma btn--pequeno">
-          Comparar candidaturas
-        </Link>
-      </div>
+        {votingOpen && round.votingClosesAt ? (
+          <Countdown
+            targetIso={round.votingClosesAt.toISOString()}
+            serverNowIso={now.toISOString()}
+            totalSeconds={round.votingDurationSeconds}
+            label="Cierre de urnas en"
+          />
+        ) : null}
 
-      <Timeline timeline={timeline} />
+        <Hemicycle
+          total={participation?.eligibleVoterCount ?? census}
+          colors={Array.from({ length: participation?.participationCount ?? 0 }, () => "#ff5470")}
+          label={
+            participation
+              ? `Han participado ${participation.participationCount} de ${participation.eligibleVoterCount} miembros`
+              : `${census} miembros llamados a votar`
+          }
+        >
+          <span className="hemiciclo__cifra">
+            {participation ? participation.participationCount : census}
+            {participation ? <small>/{participation.eligibleVoterCount}</small> : null}
+          </span>
+          <span className="antetitulo">{participation ? "Han votado" : "Electores"}</span>
+        </Hemicycle>
 
-      {participation ? (
-        <p className="chip chip--neutro texto-cifra">
-          Han participado {participation.participationCount} de {participation.eligibleVoterCount}{" "}
-          miembros
-          {participation.isFinal ? " (definitivo)" : ""}
-        </p>
-      ) : null}
+        {participation ? (
+          <dl className="marcador__cifras">
+            <div>
+              <dt>Participación</dt>
+              <dd>
+                {participation.participationPercentage.toLocaleString("es-ES", {
+                  maximumFractionDigits: 1
+                })}
+                %
+              </dd>
+            </div>
+            <div>
+              <dt>Por votar</dt>
+              <dd>{participation.eligibleVoterCount - participation.participationCount}</dd>
+            </div>
+            <div>
+              <dt>Dato</dt>
+              <dd>{participation.isFinal ? "Final" : "Avance"}</dd>
+            </div>
+          </dl>
+        ) : null}
+      </section>
 
       {status === "READY_TO_START" ? (
         <>
@@ -123,20 +161,18 @@ export default async function EleccionPage({ searchParams }: PageProps) {
             </Link>
           </section>
 
-          <h2>Candidaturas presentadas</h2>
+          <div className="seccion__titulo">
+            <h2 className="rotulo">Las candidaturas</h2>
+            <Link href="/eleccion/comparar" className="btn btn--fantasma btn--pequeno">
+              Comparar
+            </Link>
+          </div>
           <CandidacyList electionId={election.id} />
         </>
       ) : null}
 
       {votingOpen && round.votingClosesAt ? (
         <>
-          <Countdown
-            targetIso={round.votingClosesAt.toISOString()}
-            serverNowIso={now.toISOString()}
-            totalSeconds={round.votingDurationSeconds}
-            label="Tiempo restante para votar"
-          />
-
           {voted ? (
             <section className="solido tarjeta stack stack--s">
               <h2 style={{ margin: 0 }}>Tu voto está registrado</h2>
@@ -149,8 +185,13 @@ export default async function EleccionPage({ searchParams }: PageProps) {
               </Link>
             </section>
           ) : (
-            <section className="solido tarjeta">
-              <h2>Papeleta</h2>
+            <section className="solido tarjeta stack">
+              <div className="seccion__titulo">
+                <h2 className="rotulo">Papeleta</h2>
+                <Link href="/eleccion/comparar" className="btn btn--fantasma btn--pequeno">
+                  Comparar candidaturas
+                </Link>
+              </div>
               <BallotForm roundId={round.id} options={await listBallotOptions(round.id)} />
             </section>
           )}
@@ -188,6 +229,8 @@ export default async function EleccionPage({ searchParams }: PageProps) {
           )}
         </>
       ) : null}
+
+      <Timeline timeline={timeline} />
 
       {election.rounds.length > 1 ? (
         <section className="solido tarjeta stack stack--s">

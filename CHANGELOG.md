@@ -3,6 +3,16 @@
 Todas las versiones relevantes de **Elecciones a la Presidencia de la Peñita 2027**.
 Formato basado en Keep a Changelog. Versionado semántico.
 
+## Sin publicar — Rediseño «noche electoral»
+
+- Nuevo sistema visual de especial informativo: cabecera y marcador oscuros, tipografía condensada y cifras grandes.
+- Hemiciclo de participación y de escrutinio (solo con totales ya publicados).
+- Cuenta atrás en bloques, papeleta con monogramas y casillas, barra de voto fija al seleccionar.
+- Animaciones nuevas (escaños, barras, cifras, marca de navegación) con soporte de movimiento reducido.
+- Navegación inferior anclada, esqueleto de carga y revisión mobile-first desde 320 px.
+- Corrige que la hoja de confirmación quedara bajo la navegación inferior.
+- Sin cambios en base de datos ni en las reglas de la elección.
+
 ## [Sin publicar]
 
 ### Añadido

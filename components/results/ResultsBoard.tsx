@@ -1,3 +1,5 @@
+import { Hemicycle } from "@/components/election/Hemicycle";
+import { CountUp } from "@/components/results/CountUp";
 import { Podium } from "@/components/results/Podium";
 import { positionLabel } from "@/lib/results/ranking";
 import type { PublishedResults } from "@/lib/results/published";
@@ -6,10 +8,6 @@ interface Props {
   results: PublishedResults;
   /** Etiqueta de la ronda, para no mezclar rondas en pantalla. */
   roundLabel: string;
-}
-
-function formatPercentage(value: number): string {
-  return `${value.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 }
 
 /**
@@ -27,13 +25,45 @@ export function ResultsBoard({ results, roundLabel }: Props) {
   const rows = nonPodium.flatMap((group) => group.options.map((option) => ({ group, option })));
   const total = results.totalValidVotes ?? 0;
   const maxVotes = Math.max(1, ...results.groups.map((group) => group.votes));
+  // Un escaño por voto válido. Solo se colorean los grupos ya publicados.
+  const seats = [...results.groups]
+    .sort((a, b) => a.position - b.position)
+    .flatMap((group) =>
+      group.options.flatMap((option) => Array.from({ length: option.votes }, () => option.color))
+    );
+  // Las fases se publican de abajo arriba: lo oculto va a la izquierda.
+  const colors = [...Array.from({ length: Math.max(0, total - seats.length) }), ...seats] as string[];
 
   return (
     <div className="stack">
+      {total > 0 ? (
+        <section className="marcador oscuro" aria-label={`Escrutinio · ${roundLabel}`}>
+          <div className="marcador__cabecera">
+            <div>
+              <p className="antetitulo">{roundLabel}</p>
+              <h2>Escrutinio</h2>
+            </div>
+            <span className={podiumRevealed ? "chip chip--neutro" : "chip chip--directo"}>
+              {podiumRevealed ? "Completo" : "Por fases"}
+            </span>
+          </div>
+          <Hemicycle
+            total={total}
+            colors={colors}
+            label={`${seats.length} de ${total} votos ya publicados`}
+          >
+            <span className="hemiciclo__cifra">
+              <CountUp value={total} />
+            </span>
+            <span className="antetitulo">{total === 1 ? "voto válido" : "votos válidos"}</span>
+          </Hemicycle>
+        </section>
+      ) : null}
+
       {podiumRevealed && results.podium.length > 0 ? (
-        <section className="solido tarjeta stack" aria-label={`Podio · ${roundLabel}`}>
+        <section className="solido oscuro tarjeta stack" aria-label={`Podio · ${roundLabel}`}>
           <div className="seccion__titulo">
-            <h2>Podio</h2>
+            <h2 className="rotulo">Podio</h2>
             <span className="texto-secundario texto-cifra">{total} votos válidos</span>
           </div>
 
@@ -57,7 +87,7 @@ export function ResultsBoard({ results, roundLabel }: Props) {
 
       <section className="solido tarjeta" aria-label={`Resultados · ${roundLabel}`}>
         <div className="seccion__titulo">
-          <h2>{podiumRevealed ? "Resto de resultados" : "Resultados"}</h2>
+          <h2 className="rotulo">{podiumRevealed ? "Resto de resultados" : "Resultados"}</h2>
           <span className="texto-secundario texto-cifra">
             {total} voto{total === 1 ? "" : "s"}
           </span>
@@ -103,9 +133,11 @@ export function ResultsBoard({ results, roundLabel }: Props) {
                     ) : null}
                   </span>
                   <span className="resultado__cifras">
-                    <span className="resultado__votos">{option.votes}</span>
-                    <span className="resultado__pct" style={{ display: "block" }}>
-                      {formatPercentage(option.percentage)}
+                    <span className="resultado__pct">
+                      <CountUp value={option.percentage} decimals={1} suffix=" %" delayMs={delay} />
+                    </span>
+                    <span className="resultado__votos">
+                      {option.votes} voto{option.votes === 1 ? "" : "s"}
                     </span>
                   </span>
                   <span className="barra" aria-hidden="true">

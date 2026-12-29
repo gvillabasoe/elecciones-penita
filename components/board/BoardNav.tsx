@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 /** Navegacion interna de la Junta Electoral. No anade pestanas principales. */
 const ITEMS = [
@@ -18,8 +19,18 @@ const ITEMS = [
 export function BoardNav() {
   const pathname = usePathname();
 
+  const navRef = useRef<HTMLElement>(null);
+
+  // La pestaña activa queda siempre a la vista, sin mover la página.
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+  }, [pathname]);
+
   return (
-    <nav className="sub-nav" aria-label="Secciones de la Junta Electoral">
+    <nav ref={navRef} className="sub-nav" aria-label="Secciones de la Junta Electoral">
       {ITEMS.map((item) => {
         const active =
           item.href === "/junta-electoral"

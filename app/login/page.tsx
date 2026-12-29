@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { Hemicycle } from "@/components/election/Hemicycle";
 import { SetupNotice } from "@/components/system/SetupNotice";
 import { getCurrentMember } from "@/lib/auth/current-member";
 import { prisma } from "@/lib/db/prisma";
@@ -33,19 +34,19 @@ export default async function LoginPage() {
 
   return (
     <div className="app-shell">
-      <main className="app-main app-main--sin-nav" style={{ justifyContent: "center", minHeight: "100dvh" }}>
-        <header className="stack stack--s" style={{ marginBottom: "0.5rem" }}>
-          <span className="app-header__logo" aria-hidden="true" style={{ width: "3rem", height: "3rem", borderRadius: "1rem" }}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m5 13 4 4L19 7" />
-            </svg>
-          </span>
-          <p className="texto-secundario" style={{ fontWeight: 650, letterSpacing: "0.04em", textTransform: "uppercase" }}>
-            La Peñita
-          </p>
-          <h1>Elecciones a la Presidencia de la Peñita 2027</h1>
-        </header>
+      <header className="portada oscuro">
+        <Hemicycle
+          total={39}
+          colors={Array.from({ length: 39 }, (_, i) =>
+            i < 13 ? "#ff5470" : i < 26 ? "#f4f6fb" : "#5b7cf0"
+          )}
+          label="Hemiciclo de la Peñita"
+        />
+        <p className="antetitulo">La Peñita · Noche electoral</p>
+        <h1>Elecciones a la Presidencia 2027</h1>
+      </header>
 
+      <main className="app-main app-main--sin-nav app-main--portada">
         {members.length === 0 ? (
           <section className="cristal tarjeta">
             <p>

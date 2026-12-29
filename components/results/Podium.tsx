@@ -1,13 +1,10 @@
+import { CountUp } from "@/components/results/CountUp";
 import { podiumStyleFor, positionLabel, type RankGroup } from "@/lib/results/ranking";
 
 interface Props {
   groups: RankGroup[];
   totalValidVotes: number;
   tie: boolean;
-}
-
-function formatPercentage(value: number): string {
-  return `${value.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 }
 
 /**
@@ -34,7 +31,7 @@ export function Podium({ groups, totalValidVotes, tie }: Props) {
 
       {ordered.map((group) => {
         const style = podiumStyleFor(group.position);
-        const delay = (3 - group.position) * 320 + 200;
+        const delay = (3 - group.position) * 600 + 200;
 
         return (
           <div key={group.position} className="stack stack--s">
@@ -47,7 +44,9 @@ export function Podium({ groups, totalValidVotes, tie }: Props) {
             {group.options.map((option) => (
               <article
                 key={option.optionId}
-                className="podio__tarjeta"
+                className={
+                  group.position === 1 ? "podio__tarjeta podio__tarjeta--primero" : "podio__tarjeta"
+                }
                 style={
                   {
                     "--retardo": `${delay}ms`,
@@ -76,24 +75,26 @@ export function Podium({ groups, totalValidVotes, tie }: Props) {
                       {option.slogan}
                     </div>
                   ) : null}
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      display: "block",
-                      height: "6px",
-                      borderRadius: "999px",
-                      marginTop: "0.5rem",
-                      background: option.color
-                    }}
-                  />
                 </div>
 
                 <div className="resultado__cifras">
-                  <div className="resultado__votos texto-cifra" style={{ fontSize: "1.375rem" }}>
-                    {option.votes}
+                  <div className="resultado__pct">
+                    <CountUp value={option.percentage} decimals={1} suffix=" %" delayMs={delay} />
                   </div>
-                  <div className="resultado__pct texto-cifra">{formatPercentage(option.percentage)}</div>
+                  <div className="resultado__votos">
+                    {option.votes} voto{option.votes === 1 ? "" : "s"}
+                  </div>
                 </div>
+
+                <span
+                  className="barra"
+                  aria-hidden="true"
+                  style={
+                    { "--color-opcion": option.color } as React.CSSProperties
+                  }
+                >
+                  <span style={{ width: `${Math.max(3, option.percentage)}%` }} />
+                </span>
               </article>
             ))}
           </div>

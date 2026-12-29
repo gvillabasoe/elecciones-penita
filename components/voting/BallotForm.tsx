@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { castVoteAction } from "@/app/(app)/eleccion/actions";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
+import { initials } from "@/lib/theme/initials";
 import { matchesQuery } from "@/lib/validation/normalize";
 import type { BallotOptionView } from "@/lib/voting/vote";
 
@@ -86,7 +87,9 @@ export function BallotForm({ roundId, options }: Props) {
                 checked={optionId === option.optionId}
                 onChange={() => setOptionId(option.optionId)}
               />
-              <span className="punto" aria-hidden="true" style={{ background: option.color }} />
+              <span className="avatar" aria-hidden="true" style={{ background: option.color }}>
+                {initials(option.memberName)}
+              </span>
               <span className="opcion__cuerpo">
                 <span className="opcion__nombre">{option.memberName}</span>
                 <span className="opcion__insignia">
@@ -120,14 +123,25 @@ export function BallotForm({ roundId, options }: Props) {
         </p>
       ) : null}
 
-      <button
-        type="button"
-        className="btn btn--principal btn--bloque"
-        disabled={!selected || pending}
-        onClick={() => setConfirming(true)}
-      >
-        Continuar
-      </button>
+      {selected ? (
+        <div className="barra-voto oscuro">
+          <p className="barra-voto__texto" aria-live="polite">
+            Tu elección: <strong>{selected.memberName}</strong>
+          </p>
+          <button
+            type="button"
+            className="btn btn--principal btn--bloque"
+            disabled={pending}
+            onClick={() => setConfirming(true)}
+          >
+            Continuar
+          </button>
+        </div>
+      ) : (
+        <p className="texto-secundario" style={{ textAlign: "center" }}>
+          Marca una casilla para continuar.
+        </p>
+      )}
 
       {confirming && selected ? (
         <ConfirmSheet
@@ -139,7 +153,9 @@ export function BallotForm({ roundId, options }: Props) {
           onCancel={() => setConfirming(false)}
         >
           <div className="fila" style={{ gap: "0.6rem" }}>
-            <span className="punto" aria-hidden="true" style={{ background: selected.color }} />
+            <span className="avatar" aria-hidden="true" style={{ background: selected.color }}>
+              {initials(selected.memberName)}
+            </span>
             <div>
               <div style={{ fontWeight: 650 }}>{selected.memberName}</div>
               {selected.candidacyName ? (

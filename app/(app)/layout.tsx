@@ -16,27 +16,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         Saltar al contenido
       </a>
 
-      <header className="app-header">
+      <header className="app-header oscuro">
         <div className="app-header__inner">
           <Link href="/eleccion" className="app-header__marca" aria-label="Elecciones Peñita 2027, ir a la elección">
             <span className="app-header__logo" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m5 13 4 4L19 7" />
-              </svg>
+              27
             </span>
             <span className="app-header__texto">
-              <span className="app-header__titulo" style={{ display: "block" }}>
-                Elecciones Peñita 2027
-              </span>
-              <span className="app-header__sub" style={{ display: "block" }}>
+              <span className="app-header__titulo">Elecciones Peñita</span>
+              <span className="app-header__sub">
                 {member.displayName}
                 {isBoard ? " · Junta Electoral" : ""}
               </span>
             </span>
           </Link>
-          <div className="fila" style={{ flexWrap: "nowrap" }}>
-            <Link href="/como-funciona" className="btn btn--fantasma btn--pequeno">
-              Cómo funciona
+          <div className="app-header__acciones">
+            <Link href="/como-funciona" className="btn btn--fantasma btn-icono" aria-label="Cómo funciona">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.500 1.2-1.5 2.4M12 18h.01" />
+              </svg>
             </Link>
             <LogoutButton />
           </div>
