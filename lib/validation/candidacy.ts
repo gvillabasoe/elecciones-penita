@@ -15,20 +15,23 @@ const calendarDate = z
   .trim()
   .regex(/^\d{4}-\d{2}-\d{2}$/, { message: "Introduce una fecha válida." });
 
+/** Fecha tentativa: a un año vista puede dejarse en blanco. */
+const tentativeDate = z.union([z.literal(""), calendarDate]);
+
 const singleDateProposal = z.object({
   place: requiredText(120, "El lugar"),
-  startDate: calendarDate,
+  startDate: tentativeDate,
   description: requiredText(600, "La descripción")
 });
 
 const dateRangeProposal = z
   .object({
     place: requiredText(120, "El lugar"),
-    startDate: calendarDate,
-    endDate: calendarDate,
+    startDate: tentativeDate,
+    endDate: tentativeDate,
     description: requiredText(600, "La descripción")
   })
-  .refine((value) => value.endDate >= value.startDate, {
+  .refine((value) => !value.startDate || !value.endDate || value.endDate >= value.startDate, {
     message: "La fecha final no puede ser anterior a la inicial.",
     path: ["endDate"]
   });
@@ -40,11 +43,11 @@ export const candidacySchema = z.object({
   annualGroupPlan: z.object({
     title: requiredText(100, "El título"),
     place: requiredText(120, "El lugar"),
-    startDate: calendarDate,
+    startDate: tentativeDate,
     description: requiredText(600, "La descripción")
   }),
-  semanaGrandeDinner: singleDateProposal,
-  christmasDinner: singleDateProposal,
+  semanaGrandeDinner: singleDateProposal.nullish(),
+  christmasDinner: singleDateProposal.nullish(),
 
   party: singleDateProposal.nullish(),
   event: singleDateProposal.nullish(),

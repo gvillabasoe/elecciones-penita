@@ -69,8 +69,8 @@ const SECCIONES = [
     id: "presentar",
     titulo: "8. Cómo se presenta una candidatura",
     cuerpo: [
-      "Desde la pestaña “Candidatura”: nombre, eslogan y tres propuestas obligatorias (plan de grupo anual, cena de la Semana Grande y cena de Navidad).",
-      "Hay seis apartados opcionales: fiesta, evento, casa rural, viaje, escapada de fin de semana y otras premisas.",
+      "Desde la pestaña “Candidatura”: nombre, eslogan y plan de grupo anual. Las fechas son tentativas y puedes dejarlas en blanco.",
+      "Hay ocho apartados opcionales: cena de la Semana Grande, cena de Navidad, fiesta, evento, casa rural, viaje, escapada de fin de semana y otras premisas.",
       "La Junta Electoral no edita tu texto: si algo hay que corregir, te lo solicita y el cambio lo haces tú."
     ]
   },

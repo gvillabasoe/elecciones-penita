@@ -13,9 +13,11 @@ import type {
 
 export type { CandidacyFormValues, RangeSectionValues, SingleSectionValues };
 
-type OptionalKey = "party" | "event" | "ruralHouse" | "trip" | "weekendGetaway" | "promises";
+type OptionalKey = "semanaGrande" | "christmas" | "party" | "event" | "ruralHouse" | "trip" | "weekendGetaway" | "promises";
 
 const OPTIONAL_LABELS: Record<OptionalKey, string> = {
+  semanaGrande: "Cena de la Semana Grande de Bilbao",
+  christmas: "Cena de Navidad",
   party: "Fiesta",
   event: "Evento",
   ruralHouse: "Casa Rural",
@@ -68,6 +70,8 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
   const [promises, setPromises] = useState<string[]>(initial?.promises ?? []);
 
   const [enabled, setEnabled] = useState<Record<OptionalKey, boolean>>({
+    semanaGrande: Boolean(initial?.semanaGrandeDinner),
+    christmas: Boolean(initial?.christmasDinner),
     party: Boolean(initial?.party),
     event: Boolean(initial?.event),
     ruralHouse: Boolean(initial?.ruralHouse),
@@ -86,6 +90,10 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
 
   const sectionHasData = (key: OptionalKey): boolean => {
     switch (key) {
+      case "semanaGrande":
+        return hasText(semanaGrande);
+      case "christmas":
+        return hasText(christmas);
       case "party":
         return hasText(party);
       case "event":
@@ -142,8 +150,8 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
         name,
         slogan,
         annualGroupPlan: annual,
-        semanaGrandeDinner: semanaGrande,
-        christmasDinner: christmas,
+        semanaGrandeDinner: enabled.semanaGrande ? semanaGrande : null,
+        christmasDinner: enabled.christmas ? christmas : null,
         party: enabled.party ? party : null,
         event: enabled.event ? event : null,
         ruralHouse: enabled.ruralHouse ? ruralHouse : null,
@@ -188,13 +196,12 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
       </div>
       <div className="campo">
         <label className="campo__etiqueta" htmlFor={`${idPrefix}-fecha`}>
-          Fecha tentativa
+          Fecha tentativa (opcional)
         </label>
         <input
           id={`${idPrefix}-fecha`}
           className="entrada"
           type="date"
-          required={required}
           value={values.startDate}
           onChange={(e) => onChange({ ...values, startDate: e.target.value })}
         />
@@ -238,26 +245,24 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
       <div className="rejilla-2">
         <div className="campo">
           <label className="campo__etiqueta" htmlFor={`${idPrefix}-inicio`}>
-            Fecha tentativa inicial
+            Fecha tentativa inicial (opcional)
           </label>
           <input
             id={`${idPrefix}-inicio`}
             className="entrada"
             type="date"
-            required
             value={values.startDate}
             onChange={(e) => onChange({ ...values, startDate: e.target.value })}
           />
         </div>
         <div className="campo">
           <label className="campo__etiqueta" htmlFor={`${idPrefix}-fin`}>
-            Fecha tentativa final
+            Fecha tentativa final (opcional)
           </label>
           <input
             id={`${idPrefix}-fin`}
             className="entrada"
             type="date"
-            required
             min={values.startDate || undefined}
             value={values.endDate}
             onChange={(e) => onChange({ ...values, endDate: e.target.value })}
@@ -355,16 +360,6 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
         )}
       </section>
 
-      <section className="cristal tarjeta stack stack--s">
-        <h2 style={{ margin: 0 }}>Cena de la Semana Grande de Bilbao</h2>
-        {singleFields("semana", semanaGrande, setSemanaGrande, true)}
-      </section>
-
-      <section className="cristal tarjeta stack stack--s">
-        <h2 style={{ margin: 0 }}>Cena de Navidad</h2>
-        {singleFields("navidad", christmas, setChristmas, true)}
-      </section>
-
       {/* ----------------------- Propuestas opcionales -------------------- */}
       <section className="cristal tarjeta stack stack--s">
         <h2 style={{ margin: 0 }}>Propuestas opcionales</h2>
@@ -382,6 +377,20 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
           />
         ))}
       </section>
+
+      {enabled.semanaGrande ? (
+        <section className="cristal tarjeta stack stack--s">
+          <h2 style={{ margin: 0 }}>Cena de la Semana Grande de Bilbao</h2>
+          {singleFields("semana", semanaGrande, setSemanaGrande, true)}
+        </section>
+      ) : null}
+
+      {enabled.christmas ? (
+        <section className="cristal tarjeta stack stack--s">
+          <h2 style={{ margin: 0 }}>Cena de Navidad</h2>
+          {singleFields("navidad", christmas, setChristmas, true)}
+        </section>
+      ) : null}
 
       {enabled.party ? (
         <section className="cristal tarjeta stack stack--s">

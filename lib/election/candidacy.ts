@@ -147,7 +147,9 @@ interface ProposalRow {
   sortOrder: number;
 }
 
-function requireDate(value: string, label: string): Date {
+/** Fecha tentativa: en blanco se guarda como nula. */
+function optionalDate(value: string, label: string): Date | null {
+  if (!value) return null;
   const parsed = parseCalendarDate(value);
   if (!parsed) throw new CandidacyError(`${label}: la fecha no es válida.`);
   return parsed;
@@ -167,30 +169,14 @@ export function buildProposalRows(input: CandidacyInput): ProposalRow[] {
     type: "ANNUAL_GROUP_PLAN",
     title: input.annualGroupPlan.title,
     place: input.annualGroupPlan.place,
-    startDate: requireDate(input.annualGroupPlan.startDate, PROPOSAL_LABELS.ANNUAL_GROUP_PLAN),
+    startDate: optionalDate(input.annualGroupPlan.startDate, PROPOSAL_LABELS.ANNUAL_GROUP_PLAN),
     endDate: null,
     description: input.annualGroupPlan.description
   });
 
-  push({
-    type: "SEMANA_GRANDE_DINNER",
-    title: null,
-    place: input.semanaGrandeDinner.place,
-    startDate: requireDate(input.semanaGrandeDinner.startDate, PROPOSAL_LABELS.SEMANA_GRANDE_DINNER),
-    endDate: null,
-    description: input.semanaGrandeDinner.description
-  });
-
-  push({
-    type: "CHRISTMAS_DINNER",
-    title: null,
-    place: input.christmasDinner.place,
-    startDate: requireDate(input.christmasDinner.startDate, PROPOSAL_LABELS.CHRISTMAS_DINNER),
-    endDate: null,
-    description: input.christmasDinner.description
-  });
-
   const singles: Array<[ProposalType, CandidacyInput["party"]]> = [
+    ["SEMANA_GRANDE_DINNER", input.semanaGrandeDinner],
+    ["CHRISTMAS_DINNER", input.christmasDinner],
     ["PARTY", input.party],
     ["EVENT", input.event]
   ];
@@ -201,7 +187,7 @@ export function buildProposalRows(input: CandidacyInput): ProposalRow[] {
       type,
       title: null,
       place: value.place,
-      startDate: requireDate(value.startDate, PROPOSAL_LABELS[type]),
+      startDate: optionalDate(value.startDate, PROPOSAL_LABELS[type]),
       endDate: null,
       description: value.description
     });
@@ -215,9 +201,9 @@ export function buildProposalRows(input: CandidacyInput): ProposalRow[] {
 
   for (const [type, value] of ranges) {
     if (!value) continue;
-    const startDate = requireDate(value.startDate, PROPOSAL_LABELS[type]);
-    const endDate = requireDate(value.endDate, PROPOSAL_LABELS[type]);
-    if (endDate < startDate) {
+    const startDate = optionalDate(value.startDate, PROPOSAL_LABELS[type]);
+    const endDate = optionalDate(value.endDate, PROPOSAL_LABELS[type]);
+    if (startDate && endDate && endDate < startDate) {
       throw new CandidacyError(`${PROPOSAL_LABELS[type]}: la fecha final no puede ser anterior a la inicial.`);
     }
     push({ type, title: null, place: value.place, startDate, endDate, description: value.description });

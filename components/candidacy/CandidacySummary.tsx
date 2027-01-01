@@ -16,6 +16,7 @@ interface Props {
 }
 
 function proposalDates(type: ProposalType, startDate: Date | null, endDate: Date | null): string {
+  if (!startDate && !endDate) return "Fecha por confirmar";
   if (RANGE_PROPOSAL_TYPES.includes(type)) return formatCalendarRange(startDate, endDate);
   return formatCalendarDate(startDate);
 }

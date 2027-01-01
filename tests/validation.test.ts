@@ -42,8 +42,19 @@ const candidaturaMinima = {
 };
 
 describe("validacion de candidatura", () => {
-  it("acepta las tres propuestas obligatorias", () => {
+  it("acepta las tres propuestas", () => {
     expect(candidacySchema.safeParse(candidaturaMinima).success).toBe(true);
+  });
+
+  it("solo exige el plan anual, y sin fecha", () => {
+    const result = candidacySchema.safeParse({
+      name: candidaturaMinima.name,
+      slogan: candidaturaMinima.slogan,
+      annualGroupPlan: { ...candidaturaMinima.annualGroupPlan, startDate: "" },
+      semanaGrandeDinner: null,
+      christmasDinner: null
+    });
+    expect(result.success).toBe(true);
   });
 
   it("rechaza la falta de eslogan", () => {

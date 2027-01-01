@@ -40,13 +40,14 @@ export default async function CompararPage({ searchParams }: PageProps) {
 
     for (const proposal of candidacy.proposals) {
       const isRange = RANGE_PROPOSAL_TYPES.includes(proposal.type);
-      const start = formatCalendarDate(proposal.startDate);
-      const end = formatCalendarDate(proposal.endDate);
+      const start = proposal.startDate ? formatCalendarDate(proposal.startDate) : null;
+      const end = proposal.endDate ? formatCalendarDate(proposal.endDate) : null;
 
       sections[proposal.type] = {
         title: proposal.title,
         place: proposal.place,
-        dates: isRange && end ? `Del ${start} al ${end}` : (start ?? "Fecha por confirmar"),
+        dates:
+          isRange && start && end ? `Del ${start} al ${end}` : (start ?? end ?? "Fecha por confirmar"),
         description: proposal.description
       };
     }

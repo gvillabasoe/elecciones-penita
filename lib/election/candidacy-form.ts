@@ -24,8 +24,8 @@ export interface CandidacyFormValues {
   name: string;
   slogan: string;
   annualGroupPlan: SingleSectionValues & { title: string };
-  semanaGrandeDinner: SingleSectionValues;
-  christmasDinner: SingleSectionValues;
+  semanaGrandeDinner: SingleSectionValues | null;
+  christmasDinner: SingleSectionValues | null;
   party: SingleSectionValues | null;
   event: SingleSectionValues | null;
   ruralHouse: RangeSectionValues | null;
@@ -33,8 +33,6 @@ export interface CandidacyFormValues {
   weekendGetaway: RangeSectionValues | null;
   promises: string[];
 }
-
-const EMPTY_SINGLE: SingleSectionValues = { place: "", startDate: "", description: "" };
 
 /** Convierte las filas guardadas en los valores iniciales del formulario. */
 export function toFormValues(candidacy: CandidacyWithDetails): CandidacyFormValues {
@@ -74,8 +72,8 @@ export function toFormValues(candidacy: CandidacyWithDetails): CandidacyFormValu
       startDate: toCalendarInputValue(annual?.startDate ?? null),
       description: annual?.description ?? ""
     },
-    semanaGrandeDinner: single("SEMANA_GRANDE_DINNER") ?? EMPTY_SINGLE,
-    christmasDinner: single("CHRISTMAS_DINNER") ?? EMPTY_SINGLE,
+    semanaGrandeDinner: single("SEMANA_GRANDE_DINNER"),
+    christmasDinner: single("CHRISTMAS_DINNER"),
     party: single("PARTY"),
     event: single("EVENT"),
     ruralHouse: range("RURAL_HOUSE"),
