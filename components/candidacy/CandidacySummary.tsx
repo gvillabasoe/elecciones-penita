@@ -103,8 +103,8 @@ export function CandidacySummary({ candidacy, votable = true, showReviewStatus =
         </section>
       ) : null}
 
-      <section className="cristal tarjeta stack stack--s" aria-label="Otras premisas">
-        <h3 style={{ margin: 0 }}>Otras premisas</h3>
+      <section className="cristal tarjeta stack stack--s" aria-label="Promesas">
+        <h3 style={{ margin: 0 }}>Promesas</h3>
         {candidacy.promises.length > 0 ? (
           <ol className="stack stack--s" style={{ margin: 0, paddingLeft: "1.1rem" }}>
             {candidacy.promises.map((promise) => (

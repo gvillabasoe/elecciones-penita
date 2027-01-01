@@ -13,7 +13,7 @@ import type {
 
 export type { CandidacyFormValues, RangeSectionValues, SingleSectionValues };
 
-type OptionalKey = "semanaGrande" | "christmas" | "party" | "event" | "ruralHouse" | "trip" | "weekendGetaway" | "promises";
+type OptionalKey = "semanaGrande" | "christmas" | "party" | "event" | "ruralHouse" | "trip" | "weekendGetaway";
 
 const OPTIONAL_LABELS: Record<OptionalKey, string> = {
   semanaGrande: "Cena de la Semana Grande de Bilbao",
@@ -22,8 +22,7 @@ const OPTIONAL_LABELS: Record<OptionalKey, string> = {
   event: "Evento",
   ruralHouse: "Casa Rural",
   trip: "Viaje",
-  weekendGetaway: "Escapada de fin de semana",
-  promises: "Otras premisas"
+  weekendGetaway: "Escapada de fin de semana"
 };
 
 const DINNER_KEYS: OptionalKey[] = ["semanaGrande", "christmas"];
@@ -69,7 +68,9 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
   const [ruralHouse, setRuralHouse] = useState<RangeSectionValues>(initial?.ruralHouse ?? emptyRange());
   const [trip, setTrip] = useState<RangeSectionValues>(initial?.trip ?? emptyRange());
   const [weekend, setWeekend] = useState<RangeSectionValues>(initial?.weekendGetaway ?? emptyRange());
-  const [promises, setPromises] = useState<string[]>(initial?.promises ?? []);
+  const [promises, setPromises] = useState<string[]>(
+    initial?.promises.length ? initial.promises : [""]
+  );
 
   const [enabled, setEnabled] = useState<Record<OptionalKey, boolean>>({
     semanaGrande: Boolean(initial?.semanaGrandeDinner),
@@ -78,8 +79,7 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
     event: Boolean(initial?.event),
     ruralHouse: Boolean(initial?.ruralHouse),
     trip: Boolean(initial?.trip),
-    weekendGetaway: Boolean(initial?.weekendGetaway),
-    promises: Boolean(initial?.promises && initial.promises.length > 0)
+    weekendGetaway: Boolean(initial?.weekendGetaway)
   });
 
   const [pendingOff, setPendingOff] = useState<OptionalKey | null>(null);
@@ -106,8 +106,6 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
         return hasText(trip);
       case "weekendGetaway":
         return hasText(weekend);
-      case "promises":
-        return promises.some((value) => value.trim().length > 0);
       default:
         return false;
     }
@@ -119,7 +117,6 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
       return;
     }
     setEnabled((current) => ({ ...current, [key]: next }));
-    if (next && key === "promises" && promises.length === 0) setPromises([""]);
   };
 
   const movePromise = (index: number, direction: -1 | 1) => {
@@ -142,11 +139,6 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
     setSuccess(null);
 
     const cleanPromises = promises.map((value) => value.trim()).filter((value) => value.length > 0);
-    if (enabled.promises && cleanPromises.length === 0) {
-      setError("Si activas “Otras premisas”, debe existir al menos una promesa.");
-      return;
-    }
-
     const payload = {
       data: {
         name,
@@ -159,7 +151,7 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
         ruralHouse: enabled.ruralHouse ? ruralHouse : null,
         trip: enabled.trip ? trip : null,
         weekendGetaway: enabled.weekendGetaway ? weekend : null,
-        promises: enabled.promises ? cleanPromises : []
+        promises: cleanPromises
       }
     };
 
@@ -362,6 +354,70 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
         )}
       </section>
 
+      {/* ---------------------------- Promesas --------------------------- */}
+      <section className="cristal tarjeta stack stack--s">
+        <h2 style={{ margin: 0 }}>Promesas</h2>
+        <p className="texto-secundario" style={{ margin: 0 }}>
+          Opcional. Déjalo en blanco si no quieres prometer nada.
+        </p>
+
+        {promises.length === 0 ? <p className="vacio">Todavía no has añadido ninguna promesa.</p> : null}
+
+        {promises.map((promise, index) => (
+          <div key={index} className="stack stack--s">
+            <div className="campo">
+              <label className="campo__etiqueta" htmlFor={`promesa-${index}`}>
+                Promesa {index + 1}
+              </label>
+              <input
+                id={`promesa-${index}`}
+                className="entrada"
+                type="text"
+                maxLength={200}
+                value={promise}
+                onChange={(e) =>
+                  setPromises((current) => current.map((item, i) => (i === index ? e.target.value : item)))
+                }
+              />
+            </div>
+            <div className="fila">
+              <button
+                type="button"
+                className="btn btn--fantasma btn--pequeno"
+                onClick={() => movePromise(index, -1)}
+                disabled={index === 0}
+              >
+                Subir
+              </button>
+              <button
+                type="button"
+                className="btn btn--fantasma btn--pequeno"
+                onClick={() => movePromise(index, 1)}
+                disabled={index === promises.length - 1}
+              >
+                Bajar
+              </button>
+              <button
+                type="button"
+                className="btn btn--peligro btn--pequeno"
+                onClick={() => setPromises((current) => current.filter((_, i) => i !== index))}
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        ))}
+
+        <button
+          type="button"
+          className="btn btn--fantasma btn--bloque"
+          onClick={() => setPromises((current) => [...current, ""])}
+          disabled={promises.length >= 20}
+        >
+          Añadir promesa
+        </button>
+      </section>
+
       {/* ------------------------------ Cenas ---------------------------- */}
       <section className="cristal tarjeta stack stack--s">
         <h2 style={{ margin: 0 }}>Cenas</h2>
@@ -446,70 +502,6 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
         <section className="cristal tarjeta stack stack--s">
           <h2 style={{ margin: 0 }}>Escapada de fin de semana</h2>
           {rangeFields("escapada", weekend, setWeekend)}
-        </section>
-      ) : null}
-
-      {enabled.promises ? (
-        <section className="cristal tarjeta stack stack--s">
-          <h2 style={{ margin: 0 }}>Otras premisas</h2>
-          <p className="texto-secundario" style={{ margin: 0 }}>
-            Listado de promesas. Puedes añadirlas, editarlas, eliminarlas y reordenarlas.
-          </p>
-
-          {promises.length === 0 ? <p className="vacio">Todavía no has añadido ninguna promesa.</p> : null}
-
-          {promises.map((promise, index) => (
-            <div key={index} className="stack stack--s">
-              <div className="campo">
-                <label className="campo__etiqueta" htmlFor={`promesa-${index}`}>
-                  Promesa {index + 1}
-                </label>
-                <input
-                  id={`promesa-${index}`}
-                  className="entrada"
-                  type="text"
-                  maxLength={200}
-                  value={promise}
-                  onChange={(e) =>
-                    setPromises((current) => current.map((item, i) => (i === index ? e.target.value : item)))
-                  }
-                />
-              </div>
-              <div className="fila">
-                <button
-                  type="button"
-                  className="btn btn--fantasma btn--pequeno"
-                  onClick={() => movePromise(index, -1)}
-                  disabled={index === 0}
-                >
-                  Subir
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--fantasma btn--pequeno"
-                  onClick={() => movePromise(index, 1)}
-                  disabled={index === promises.length - 1}
-                >
-                  Bajar
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--peligro btn--pequeno"
-                  onClick={() => setPromises((current) => current.filter((_, i) => i !== index))}
-                >
-                  Eliminar
-                </button>
-              </div>
-            </div>
-          ))}
-
-          <button
-            type="button"
-            className="btn btn--fantasma btn--bloque"
-            onClick={() => setPromises((current) => [...current, ""])}
-          >
-            Añadir promesa
-          </button>
         </section>
       ) : null}
 

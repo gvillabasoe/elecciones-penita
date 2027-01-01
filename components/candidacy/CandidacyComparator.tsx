@@ -177,7 +177,7 @@ export function CandidacyComparator({ candidacies, initialA, initialB }: Props) 
 
           <details className="acordeon">
             <summary>
-              <span>Otras premisas</span>
+              <span>Promesas</span>
             </summary>
             <div className="comparador__categoria">
               {side(
