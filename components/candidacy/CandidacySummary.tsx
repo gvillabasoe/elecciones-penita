@@ -1,6 +1,7 @@
 import type { ProposalType } from "@prisma/client";
 import {
   NOT_INCLUDED_LABEL,
+  notIncludedLabel,
   PROPOSAL_LABELS,
   PROPOSAL_ORDER,
   RANGE_PROPOSAL_TYPES
@@ -95,7 +96,7 @@ export function CandidacySummary({ candidacy, votable = true, showReviewStatus =
           <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
             {missing.map((type) => (
               <li key={type} className="texto-secundario">
-                {PROPOSAL_LABELS[type]}: {NOT_INCLUDED_LABEL}
+                {PROPOSAL_LABELS[type]}: {notIncludedLabel(type)}
               </li>
             ))}
           </ul>

@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { ProposalType } from "@prisma/client";
 import {
   NOT_INCLUDED_LABEL,
+  notIncludedLabel,
   PROPOSAL_LABELS,
   PROPOSAL_ORDER
 } from "@/lib/election/proposal-labels";
@@ -109,7 +110,7 @@ export function CandidacyComparator({ candidacies, initialA, initialB }: Props) 
 
   const sectionContent = (candidacy: ComparableCandidacy, type: ProposalType) => {
     const section = candidacy.sections[type];
-    if (!section) return <p className="comparador__vacio">{NOT_INCLUDED_LABEL}</p>;
+    if (!section) return <p className="comparador__vacio">{notIncludedLabel(type)}</p>;
 
     return (
       <div className="stack stack--s">

@@ -26,6 +26,8 @@ const OPTIONAL_LABELS: Record<OptionalKey, string> = {
   promises: "Otras premisas"
 };
 
+const DINNER_KEYS: OptionalKey[] = ["semanaGrande", "christmas"];
+
 const emptySingle = (): SingleSectionValues => ({ place: "", startDate: "", description: "" });
 const emptyRange = (): RangeSectionValues => ({ place: "", startDate: "", endDate: "", description: "" });
 
@@ -360,14 +362,14 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
         )}
       </section>
 
-      {/* ----------------------- Propuestas opcionales -------------------- */}
+      {/* ------------------------------ Cenas ---------------------------- */}
       <section className="cristal tarjeta stack stack--s">
-        <h2 style={{ margin: 0 }}>Propuestas opcionales</h2>
+        <h2 style={{ margin: 0 }}>Cenas</h2>
         <p className="texto-secundario" style={{ margin: 0 }}>
-          Activa solo las secciones que quieras incluir. Las secciones desactivadas no se guardan.
+          Si eres presidente, tienes que organizar las dos. Contarlo en la candidatura es opcional.
         </p>
 
-        {(Object.keys(OPTIONAL_LABELS) as OptionalKey[]).map((key) => (
+        {DINNER_KEYS.map((key) => (
           <Switch
             key={key}
             id={`switch-${key}`}
@@ -391,6 +393,26 @@ export function CandidacyForm({ presidentName, initial, redirectTo }: Props) {
           {singleFields("navidad", christmas, setChristmas, true)}
         </section>
       ) : null}
+
+      {/* ----------------------- Propuestas opcionales -------------------- */}
+      <section className="cristal tarjeta stack stack--s">
+        <h2 style={{ margin: 0 }}>Propuestas opcionales</h2>
+        <p className="texto-secundario" style={{ margin: 0 }}>
+          Activa solo las secciones que quieras incluir. Las secciones desactivadas no se guardan.
+        </p>
+
+        {(Object.keys(OPTIONAL_LABELS) as OptionalKey[])
+          .filter((key) => !DINNER_KEYS.includes(key))
+          .map((key) => (
+          <Switch
+            key={key}
+            id={`switch-${key}`}
+            checked={enabled[key]}
+            onChange={(next) => toggleSection(key, next)}
+            label={OPTIONAL_LABELS[key]}
+          />
+        ))}
+      </section>
 
       {enabled.party ? (
         <section className="cristal tarjeta stack stack--s">

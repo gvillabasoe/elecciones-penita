@@ -33,3 +33,14 @@ export const PROPOSAL_ORDER: ProposalType[] = [
 export const RANGE_PROPOSAL_TYPES: ProposalType[] = ["RURAL_HOUSE", "TRIP", "WEEKEND_GETAWAY"];
 
 export const NOT_INCLUDED_LABEL = "No incluida en esta candidatura.";
+
+/**
+ * Las cenas son obligatorias para quien preside, aunque detallarlas en la
+ * candidatura sea opcional: su ausencia no puede leerse como "no habrá cena".
+ */
+export function notIncludedLabel(type: ProposalType): string {
+  if (type === "SEMANA_GRANDE_DINNER" || type === "CHRISTMAS_DINNER") {
+    return "Sin detalles en la candidatura. El presidente la organiza igualmente.";
+  }
+  return NOT_INCLUDED_LABEL;
+}
